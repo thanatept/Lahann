@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แอปหารค่าใช้จ่าย</title>
+<meta name="description" content="แอปหารค่าใช้จ่ายออนไลน์ ใส่ชื่อ รายการ และจำนวนส่วน ดูว่าใครต้องโอนให้ใคร พร้อมแนบ QR Code รับเงิน และพิมพ์หน้าสรุปได้">
+<meta name="theme-color" content="#070B1E">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{--bg:#070B1E;--bg2:#0F1840;--card:#121B45;--line:#4A5BA8;--text:#FFFFFF;--muted:#E8EDFF;--teal:#2DD4BF;--violet:#A78BFA;--pink:#F472B6;--amber:#FBBF24;--blue:#60A5FA;--owe:#FFB4B4;--owe-bg:#3A1B2B;--get:#86F5C4;--get-bg:#12372F;--input:#0A1130}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;color:var(--text);
+ background:var(--bg);
+ min-height:100vh;line-height:1.5;font-size:17px;font-weight:500}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 34px}
+:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px;border-radius:10px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;padding:4px}
+h1{margin:0;font-size:clamp(28px,5vw,42px);font-weight:800}
+h2{margin:0 0 14px;font-size:23px;font-weight:800}
+.sub{margin:6px 0 0;color:var(--muted);font-size:16px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-weight:700;color:#FFFFFF;background:#1d2a6b;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover{background:#2a3a8c}
+button.primary{background:#0f766e;border-color:#2DD4BF}
+button.primary:hover{background:#0d9488}
+button.danger{background:#4a1d33;border-color:#a65572}
+button.ghost{min-height:44px;min-width:44px;padding:8px 12px}
+input,select{font:inherit;font-weight:600;color:#FFFFFF;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;min-width:0;max-width:100%}
+input::placeholder{color:#C9D2F5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{position:relative;padding:16px 18px;border-radius:18px;border:1px solid var(--line);border-left:8px solid var(--accent);background:#18225A}
+.kpi .l{font-size:16px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:clamp(32px,5vw,46px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .u{font-size:16px;color:var(--muted);margin-left:8px;font-weight:700}
+.badge{display:inline-flex;gap:8px;padding:8px 14px;border-radius:999px;font-size:15px;font-weight:700;border:1px solid var(--line);background:var(--bg2);overflow-wrap:anywhere}
+.badge.ok{color:var(--get)}.badge.warn{color:var(--amber)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:980px){.grid{grid-template-columns:1.25fr 1fr;align-items:start}}
+.stack{display:grid;gap:16px;min-width:0}
+section.panel{padding:18px;border-radius:20px;border:1px solid var(--line);background:#121B45;min-width:0}
+.hint{margin:-6px 0 12px;color:var(--muted);font-size:15px}
+.people{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.pchip{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.pchip .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.pchip input{width:9.5em;border:0;background:transparent;padding:6px 6px}
+.addrow{display:flex;flex-wrap:wrap;gap:10px}
+.addrow input{flex:1 1 180px}
+.item{padding:14px;margin-bottom:12px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.irow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end}
+@media(max-width:640px){.irow{grid-template-columns:1fr 1fr}.irow .fname{grid-column:1/3}.irow .fdel{grid-column:1/3}}
+.f{display:grid;gap:4px;min-width:0}
+.f label{font-size:14px;color:var(--muted);font-weight:700}
+.f input,.f select{width:100%}
+.qtys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.q{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px 6px 12px;border-radius:12px;background:var(--card);border:1px solid #33437f}
+.q .qn{font-size:16px;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.step{display:flex;align-items:center;gap:4px;flex:none}
+.step button{min-width:40px;min-height:40px;padding:4px 10px;font-size:20px;line-height:1}
+.step .qv{min-width:1.8em;text-align:center;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.isub{margin-top:10px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.person{display:grid;grid-template-columns:50px 1fr;gap:12px;padding:12px;margin-bottom:10px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.person>*{min-width:0}
+.av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#070B1E}
+.pn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}
+.pn b{font-size:21px;font-weight:800;overflow-wrap:anywhere}
+.share{color:var(--muted);font-size:16px}
+.share strong{color:#FFFFFF;font-size:19px;font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:99px;background:#232d5c;margin:8px 0 6px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.paid{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;margin-top:8px;padding:7px 14px;border-radius:999px;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;border:1px solid transparent}
+.chip.owe{background:var(--owe-bg);color:var(--owe);border-color:#7a3a4d}
+.chip.get{background:var(--get-bg);color:var(--get);border-color:#2c6b5b}
+.chip.even{background:#222b57;color:var(--muted);border-color:var(--line)}
+.pay{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:18px;font-weight:700}
+.pay .amt{margin-left:auto;font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums}
+.pay .arrow{color:var(--teal)}
+.empty{padding:18px;text-align:center;font-size:16px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.warns{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.warns li{padding:8px 12px;border-radius:10px;background:#3b2f0e;color:#FFE08A;font-size:15px;font-weight:600}
+textarea{width:100%;min-height:150px;font:inherit;font-size:15px;color:#FFFFFF;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.qrc{padding:12px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);display:grid;gap:10px;min-width:0;align-content:start}
+.qrc.drag{border-color:var(--teal);background:var(--get-bg)}
+.qrh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;overflow-wrap:anywhere;min-width:0}
+.qrh .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.qrbox{aspect-ratio:1/1;border-radius:12px;background:#FFFFFF;display:grid;place-items:center;overflow:hidden}
+.qrbox img{width:100%;height:100%;object-fit:contain;display:block}
+.qrbox.none{background:var(--input);border:2px dashed var(--line);color:var(--muted);text-align:center;padding:10px;font-size:15px}
+.qrcap{font-size:15px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.qrcap strong{color:#FFFFFF}
+.qrbtns{display:flex;gap:8px;flex-wrap:wrap}
+.qrbtns button{flex:1 1 auto}
+.qrmsg{min-height:1.4em;font-size:14px;color:var(--amber);font-weight:600}
+.payqr{flex-basis:100%;display:flex;align-items:center;gap:12px;padding-top:4px;font-size:15px;font-weight:600;color:var(--muted)}
+.payqr img{width:120px;height:120px;background:#FFFFFF;border-radius:10px;object-fit:contain;flex:none}
+.sumbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:12px}
+#sumView{display:none}
+body.sumon #sumView{display:block}
+body.sumon .wrap{display:none}
+.sumwrap{max-width:980px;margin:0 auto;padding:18px}
+.paper{background:#FFFFFF;color:#000000;border-radius:14px;padding:24px 26px;font-size:15px;font-weight:500;line-height:1.45}
+.paper h1{font-size:26px;color:#0B1B4D;text-shadow:none;margin:0}
+.paper h2{font-size:17px;color:#0B1B4D;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid #0f766e}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;border-bottom:3px solid #0B1B4D;padding-bottom:8px}
+.pd{color:#374151;font-size:14px}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pk>div{border:1px solid #CBD5E1;border-radius:10px;padding:8px 12px;background:#F1F5F9}
+.pk .l{font-size:13px;color:#374151;font-weight:700}
+.pk .v{font-size:22px;font-weight:800;color:#0B1B4D;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table.pt{width:100%;border-collapse:collapse;font-size:14px}
+.pt th{background:#0B1B4D;color:#FFFFFF;text-align:left;padding:6px 8px;font-weight:700}
+.pt td{color:#000000;padding:6px 8px;border-bottom:1px solid #D1D5DB;vertical-align:top}
+.pt th.n,.pt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt tfoot td{font-weight:800;border-top:2px solid #0B1B4D;background:#F1F5F9}
+.pt ul{margin:0;padding:0;list-style:none;min-width:200px}
+.pt li{display:flex;justify-content:space-between;gap:10px}
+.pt li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt .pname{font-weight:800;color:#000000}
+.tag{font-weight:800}.tag.owe{color:#9B1C1C}.tag.get{color:#0B6B3A}.tag.even{color:#374151}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.pcard{display:flex;gap:14px;border:1.5px solid #0B1B4D;border-radius:12px;padding:10px;break-inside:avoid}
+.qimg{width:150px;height:150px;flex:none;border:1px solid #CBD5E1;border-radius:8px;display:grid;place-items:center;background:#FFFFFF;overflow:hidden}
+.qimg img{width:100%;height:100%;object-fit:contain;display:block}
+.qimg.none{border:2px dashed #6B7280;color:#374151;font-size:13px;text-align:center;padding:6px}
+.pcard .pb{min-width:0;flex:1}
+.pcard .to{font-size:13px;color:#1F2937;font-weight:700}
+.pcard .tn{font-size:20px;font-weight:800;color:#0B1B4D;overflow-wrap:anywhere}
+.pcard .prow{color:#000000;display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dotted #6B7280;font-size:14px}
+.pcard .psum{margin-top:6px;font-weight:800;display:flex;justify-content:space-between;font-size:16px}
+.pempty{padding:10px;border:1px dashed #6B7280;border-radius:10px;color:#374151;text-align:center}
+.pwarn{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#FEF3C7;color:#78350F;font-size:14px;font-weight:600}
+@media(max-width:600px){.pk{grid-template-columns:1fr}.pcard{flex-direction:column}.paper{padding:16px}}
+@media print{
+ @page{size:A4;margin:10mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#FFFFFF!important;min-height:0}
+ .noprint{display:none!important}
+ .sumwrap{padding:0;max-width:none}
+ .paper{border-radius:0;padding:0;font-size:12px}
+ .paper h1{font-size:22px}.paper h2{margin:10px 0 6px;font-size:14px}
+ .pk>div{padding:4px 10px}.pk .v{font-size:18px}
+ .pt{font-size:11.5px}.pt td,.pt th{padding:3px 6px}
+ .qimg{width:120px;height:120px}
+ .pcard{padding:8px}
+}
+@media(forced-colors:active){.paper,.pcard,.pk>div,.qimg{border:1px solid CanvasText}}
+.foot{margin-top:18px;text-align:center;color:var(--muted);font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(forced-colors:active){.kpi,.item,.person,section.panel,.pay,button,input,select,.badge{border:1px solid CanvasText}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header data-artifact-component="header" tabindex="0" aria-label="แอปหารค่าใช้จ่าย: ใส่คน รายการ และจำนวนส่วนที่ร่วมจ่าย แล้วดูว่าใครต้องโอนให้ใคร">
+  <div>
+   <h1>แอปหารค่าใช้จ่าย</h1>
+   <p class="sub">ใส่คน → ใส่รายการและราคา → เลือกจำนวนส่วนของแต่ละคน → ดูผลสรุปและยอดโอนทันที</p>
+  </div>
+  <div class="tools">
+   <button id="btnSum" type="button" class="primary">ดูหน้าสรุป (พิมพ์ได้)</button>
+   <button id="btnClear" type="button" class="danger">ล้างทั้งหมด</button>
+  </div>
+ </header>
+ <div id="note" class="badge" role="status" style="margin:0 4px 14px">กำลังโหลด…</div>
+
+ <div class="kpis" data-artifact-component="kpis" tabindex="0" role="group" aria-label="ตัวเลขสำคัญ: จำนวนคน ค่าใช้จ่ายรวม และเฉลี่ยต่อคน">
+  <div class="kpi" style="--accent:#2DD4BF"><div class="l">จำนวนคน</div><div class="v"><span id="kN">0</span><span class="u">คน</span></div></div>
+  <div class="kpi" style="--accent:#A78BFA"><div class="l">ค่าใช้จ่ายรวม</div><div class="v"><span id="kT">0.00</span><span class="u">บาท</span></div></div>
+  <div class="kpi" style="--accent:#F472B6"><div class="l">เฉลี่ยต่อคน</div><div class="v"><span id="kA">0.00</span><span class="u">บาท</span></div></div>
+ </div>
+
+ <div class="grid">
+  <div class="stack">
+   <section class="panel" data-artifact-component="people-input" tabindex="0" aria-labelledby="h1p">
+    <h2 id="h1p">1) รายชื่อคน</h2>
+    <ul id="people" class="people"></ul>
+    <div class="addrow">
+     <input id="newName" type="text" placeholder="พิมพ์ชื่อแล้วกดเพิ่ม" aria-label="ชื่อคนที่จะเพิ่ม" autocomplete="off">
+     <button id="btnAddP" type="button" class="primary">+ เพิ่มคน</button>
+    </div>
+   </section>
+   <section class="panel" data-artifact-component="items-input" tabindex="0" aria-labelledby="h2p">
+    <h2 id="h2p">2) รายการค่าใช้จ่าย</h2>
+    <p class="hint">เลือกคนที่จ่ายให้ก่อน แล้วกด + / − ที่ชื่อแต่ละคน (1 = ปกติ, 2 = จ่าย 2 ส่วน, 0 = ไม่ต้องจ่ายรายการนี้)</p>
+    <div id="items"></div>
+    <button id="btnAddI" type="button" class="primary">+ เพิ่มรายการ</button>
+   </section>
+  </div>
+  <div class="stack">
+   <section class="panel" data-artifact-component="results" tabindex="0" aria-labelledby="h3p">
+    <h2 id="h3p">3) ใครต้องจ่ายเท่าไหร่</h2>
+    <ul id="warns" class="warns"></ul>
+    <div id="results"></div>
+   </section>
+   <section class="panel" data-artifact-component="transfers" tabindex="0" aria-labelledby="h4p">
+    <h2 id="h4p">ใครโอนให้ใคร</h2>
+    <div id="pays"></div>
+   </section>
+   <section class="panel" data-artifact-component="qr-codes" tabindex="0" aria-labelledby="h6p">
+    <h2 id="h6p">QR Code รับเงินของแต่ละคน</h2>
+    <p class="hint">เลือกรูป QR Code (หรือลากรูปมาวาง / กด Ctrl+V วางรูป) ในช่องของแต่ละคน ระบบจะแสดง QR Code พร้อมชื่อเจ้าของ</p>
+    <div id="qrs" class="qrgrid"></div>
+   </section>
+   <section class="panel" data-artifact-component="share" tabindex="0" aria-labelledby="h5p">
+    <h2 id="h5p">ข้อความสรุป (ส่งเข้ากลุ่มแชท)</h2>
+    <textarea id="txt" readonly aria-label="ข้อความสรุปค่าใช้จ่าย"></textarea>
+    <div class="tools" style="margin-top:10px"><button id="btnCopy" type="button">คัดลอกข้อความ</button><span id="copied" class="paid" role="status"></span></div>
+   </section>
+  </div>
+ </div>
+ <p class="foot">▲ ต้องโอนเพิ่ม = ออกเงินน้อยกว่าส่วนแบ่ง • ▼ ได้รับเงินคืน = ออกเงินให้ก่อนมากกว่าส่วนแบ่ง • ข้อมูลจะบันทึกในเครื่องและซิงก์กับ Firebase เมื่อเชื่อมต่อสำเร็จ</p>
+</div>
+
+<div id="sumView">
+ <div class="sumwrap">
+  <div class="sumbar noprint">
+   <button id="btnBack" type="button">← กลับไปแก้ไข</button>
+   <button id="btnPrint" type="button" class="primary">พิมพ์ / บันทึกเป็น PDF</button>
+  </div>
+  <article class="paper" data-artifact-component="summary-page" tabindex="0" aria-labelledby="sTitle">
+   <div class="ph"><h1 id="sTitle">สรุปค่าใช้จ่าย</h1><div id="sDate" class="pd"></div></div>
+   <div class="pk" role="group" aria-label="ตัวเลขสำคัญ">
+    <div><div class="l">จำนวนคน</div><div class="v" id="sN">0</div></div>
+    <div><div class="l">ค่าใช้จ่ายรวม</div><div class="v" id="sT">฿0.00</div></div>
+    <div><div class="l">เฉลี่ยต่อคน</div><div class="v" id="sA">฿0.00</div></div>
+   </div>
+   <ul id="sWarn" class="warns" style="margin-top:10px"></ul>
+   <h2>1) ใครใช้อะไรบ้าง และรวมเท่าไหร่</h2>
+   <div class="tw" role="region" tabindex="0" aria-label="ตารางรายการที่แต่ละคนใช้และยอดรวม"><table class="pt" id="sUse"><thead><tr><th scope="col">ชื่อ</th><th scope="col">ใช้อะไรบ้าง (จำนวนส่วน)</th><th scope="col" class="n">รวมต้องจ่าย</th><th scope="col" class="n">จ่ายไปแล้ว</th><th scope="col" class="n">สรุป</th></tr></thead></table></div>
+   <h2>2) ใครต้องจ่ายให้ใคร พร้อม QR Code สำหรับโอน</h2>
+   <div id="sPays" class="pcards"></div>
+  </article>
+ </div>
+</div>
+
+<script>
+(function(){
+ var COLORS=['#2DD4BF','#A78BFA','#F472B6','#FBBF24','#60A5FA','#FB923C','#34D399','#E879F9','#38BDF8','#F87171','#A3E635','#C4B5FD'];
+ var KEY='expense-split-app-v1';
+ var nf=new Intl.NumberFormat('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function money(n){return '฿'+nf.format(n);}
+ function num(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0;}
+ function txt(v){return v==null?'':String(v).trim();}
+ function $(id){return document.getElementById(id);}
+ function h(tag,cls,text,attrs){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+ function clear(e){while(e.firstChild)e.removeChild(e.firstChild);}
+ function nm(i){return S.people[i]!=null&&S.people[i]!==''?S.people[i]:('คนที่ '+(i+1));}
+
+ var S={people:[],items:[]};
+ var QR={};
+ var QKEY=KEY+'-qr';
+ function saveQr(){try{localStorage.setItem(QKEY,JSON.stringify(QR));}catch(e){} scheduleCloudSave();}
+ function loadQr(){try{var r=localStorage.getItem(QKEY);if(!r)return;var d=JSON.parse(r);if(d&&typeof d==='object'){QR={};for(var k in d){if(typeof d[k]==='string'&&d[k].indexOf('data:image/')===0)QR[k]=d[k];}}}catch(e){}}
+ function qrOf(i){var v=QR[S.people[i]];return typeof v==='string'?v:'';}
+
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} scheduleCloudSave();}
+ function loadSaved(){
+  try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);
+   if(d&&Array.isArray(d.people)&&Array.isArray(d.items)){
+    S.people=d.people.map(String);
+    S.items=d.items.map(function(it){var q=Array.isArray(it.qty)?it.qty:[];
+     return {name:txt(it.name),price:num(it.price),payer:(typeof it.payer==='number'&&it.payer<S.people.length)?it.payer:-1,
+      qty:S.people.map(function(_,i){return q[i]==null?1:Math.max(0,num(q[i]));})};});
+    return S.people.length>0||S.items.length>0;}
+  }catch(e){}return false;
+ }
+ function compute(){
+  var n=S.people.length,share=[],paid=[],total=0,warns=[],i;
+  var use=[];for(i=0;i<n;i++){share.push(0);paid.push(0);use.push([]);}
+  S.items.forEach(function(it,k){
+   var p=num(it.price);if(p<=0)return;total+=p;
+   var label=it.name||('รายการที่ '+(k+1));
+   var tq=0;for(i=0;i<n;i++)tq+=num(it.qty[i]);
+   if(tq<=0){warns.push('“'+label+'” ยังไม่มีใครร่วมจ่าย (จำนวนรวมเป็น 0)');return;}
+   for(i=0;i<n;i++){var qq=num(it.qty[i]);share[i]+=p*qq/tq;if(qq>0)use[i].push({name:label,q:qq,a:p*qq/tq});}
+   if(it.payer>=0&&it.payer<n)paid[it.payer]+=p;else warns.push('“'+label+'” ยังไม่ระบุคนที่จ่ายให้ก่อน');
+  });
+  var net=[],debt=[],cred=[];
+  for(i=0;i<n;i++){net.push(paid[i]-share[i]);}
+  for(i=0;i<n;i++){if(net[i]<-0.005)debt.push({i:i,a:-net[i]});else if(net[i]>0.005)cred.push({i:i,a:net[i]});}
+  debt.sort(function(a,b){return b.a-a.a;});cred.sort(function(a,b){return b.a-a.a;});
+  var pays=[],d=0,c=0;
+  while(d<debt.length&&c<cred.length){
+   var m=Math.min(debt[d].a,cred[c].a);
+   if(m>0.005)pays.push({from:debt[d].i,to:cred[c].i,a:m});
+   debt[d].a-=m;cred[c].a-=m;
+   if(debt[d].a<0.005)d++;if(cred[c].a<0.005)c++;
+  }
+  return {n:n,share:share,paid:paid,net:net,total:total,pays:pays,warns:warns,use:use};
+ }
+
+ function renderResults(){
+  var R=compute();
+  $('kN').textContent=String(R.n);$('kT').textContent=nf.format(R.total);$('kA').textContent=nf.format(R.n>0?R.total/R.n:0);
+  var wl=$('warns');clear(wl);R.warns.forEach(function(w){wl.appendChild(h('li',null,'⚠ '+w));});
+  var box=$('results');clear(box);
+  if(!R.n){box.appendChild(h('div','empty','ยังไม่มีรายชื่อ – เพิ่มชื่อคนทางซ้ายก่อน'));}
+  S.people.forEach(function(_,i){
+   var card=h('div','person');
+   var av=h('div','av',Array.from(nm(i))[0]||'?',{'aria-hidden':'true'});av.style.background=COLORS[i%COLORS.length];card.appendChild(av);
+   var b=h('div');var top=h('div','pn');top.appendChild(h('b',null,nm(i)));
+   var sh=h('span','share','ต้องจ่าย ');sh.appendChild(h('strong',null,money(R.share[i])));top.appendChild(sh);b.appendChild(top);
+   var pct=R.share[i]>0?Math.max(0,Math.min(100,R.paid[i]/R.share[i]*100)):(R.paid[i]>0?100:0);
+   var tr=h('div','track',null,{role:'img','aria-label':nm(i)+' จ่ายไปแล้ว '+Math.round(pct)+'% ของส่วนแบ่ง'});
+   var f=h('div','fill');f.style.width=pct+'%';tr.appendChild(f);b.appendChild(tr);
+   b.appendChild(h('div','paid','จ่ายไปแล้ว '+money(R.paid[i])+' จากส่วนแบ่ง '+money(R.share[i])));
+   var net=R.net[i],chip;
+   if(net<-0.005)chip=h('span','chip owe','▲ ต้องโอนเพิ่ม '+money(-net));
+   else if(net>0.005)chip=h('span','chip get','▼ ได้รับเงินคืน '+money(net));
+   else chip=h('span','chip even','✓ เคลียร์แล้ว ไม่ต้องโอน');
+   b.appendChild(chip);card.appendChild(b);box.appendChild(card);
+  });
+  var pb=$('pays');clear(pb);
+  if(!R.pays.length)pb.appendChild(h('div','empty',R.n&&R.total>0?'✓ ไม่ต้องโอนเงินกัน':'ยังไม่มีรายการให้คำนวณ'));
+  R.pays.forEach(function(p){
+   var row=h('div','pay');row.appendChild(h('span',null,nm(p.from)));row.appendChild(h('span','arrow','→ โอนให้ →',{'aria-hidden':'true'}));
+   row.appendChild(h('span',null,nm(p.to)));row.appendChild(h('span','amt',money(p.a)));
+   var q=qrOf(p.to);
+   if(q){var pq=h('div','payqr');pq.appendChild(h('img',null,null,{src:q,alt:'QR Code รับเงินของ '+nm(p.to)}));pq.appendChild(h('span',null,'สแกนเพื่อโอนให้ '+nm(p.to)));row.appendChild(pq);}
+   pb.appendChild(row);
+  });
+  var L=['สรุปค่าใช้จ่าย รวม '+money(R.total)+' ('+R.n+' คน เฉลี่ย '+money(R.n?R.total/R.n:0)+')',''];
+  S.people.forEach(function(_,i){
+   var net=R.net[i];
+   L.push('• '+nm(i)+' ต้องจ่าย '+money(R.share[i])+(net<-0.005?' → ต้องโอนเพิ่ม '+money(-net):net>0.005?' → ได้รับคืน '+money(net):' → เคลียร์แล้ว'));
+  });
+  if(R.pays.length){L.push('');L.push('วิธีโอน:');R.pays.forEach(function(p){L.push('- '+nm(p.from)+' โอนให้ '+nm(p.to)+' '+money(p.a));});}
+  $('txt').value=L.join('\n');
+  var bal=R.warns.length===0;
+  var nt=$('note');
+  {nt.className='badge '+(bal&&R.n&&R.total>0?'ok':'');nt.textContent=bal&&R.n&&R.total>0?'✓ ยอดสมดุล: โอนเพิ่มรวม = ได้คืนรวม':(R.n&&R.total>0?'ตรวจสอบคำเตือนด้านล่างผลสรุป':'เริ่มต้น: เพิ่มชื่อคนและรายการค่าใช้จ่าย');}
+  if(sumOn)renderSummary(R);
+  save();
+ }
+ var sumOn=false;
+
+ function renderPeople(){
+  var ul=$('people');clear(ul);
+  S.people.forEach(function(name,i){
+   var li=h('li','pchip');var d=h('span','dot',null,{'aria-hidden':'true'});d.style.background=COLORS[i%COLORS.length];li.appendChild(d);
+   var inp=h('input',null,null,{type:'text','aria-label':'ชื่อคนที่ '+(i+1),autocomplete:'off'});inp.value=name;
+   inp.addEventListener('input',function(){
+    var old=S.people[i];S.people[i]=inp.value;
+    if(old!==inp.value&&QR[old]!=null){QR[inp.value]=QR[old];delete QR[old];saveQr();}
+    renderResults();renderQR();
+   });
+   inp.addEventListener('change',function(){renderItems();});
+   li.appendChild(inp);
+   var del=h('button','ghost','✕',{type:'button','aria-label':'ลบ '+nm(i)});
+   del.addEventListener('click',function(){
+    var gone=S.people[i];S.people.splice(i,1);
+    if(S.people.indexOf(gone)<0&&QR[gone]!=null){delete QR[gone];saveQr();}
+    S.items.forEach(function(it){it.qty.splice(i,1);if(it.payer===i)it.payer=-1;else if(it.payer>i)it.payer--;});
+    renderAll();
+   });
+   li.appendChild(del);ul.appendChild(li);
+  });
+ }
+
+ function renderItems(){
+  var box=$('items');clear(box);
+  if(!S.items.length)box.appendChild(h('div','empty','ยังไม่มีรายการ – กด “+ เพิ่มรายการ”'));
+  S.items.forEach(function(it,k){
+   var card=h('div','item');var row=h('div','irow');
+   var f1=h('div','f fname');f1.appendChild(h('label',null,'รายการ',{'for':'in'+k}));
+   var iN=h('input',null,null,{id:'in'+k,type:'text',placeholder:'เช่น ค่าอาหารเย็น',autocomplete:'off'});iN.value=it.name;f1.appendChild(iN);
+   var f2=h('div','f');f2.appendChild(h('label',null,'ราคา (บาท)',{'for':'ip'+k}));
+   var iP=h('input',null,null,{id:'ip'+k,type:'number',inputmode:'decimal',min:'0',step:'0.01',placeholder:'0.00'});iP.value=it.price>0?it.price:'';f2.appendChild(iP);
+   var f3=h('div','f');f3.appendChild(h('label',null,'คนที่จ่ายให้ก่อน',{'for':'iy'+k}));
+   var sel=h('select',null,null,{id:'iy'+k});
+   var o0=h('option',null,'— ยังไม่ระบุ —',{value:'-1'});sel.appendChild(o0);
+   S.people.forEach(function(_,i){sel.appendChild(h('option',null,nm(i),{value:String(i)}));});
+   sel.value=String(it.payer);f3.appendChild(sel);
+   var f4=h('div','f fdel');f4.appendChild(h('label',null,'\u00a0',{'aria-hidden':'true'}));
+   var del=h('button','danger','ลบรายการ',{type:'button','aria-label':'ลบรายการ '+(it.name||('ที่ '+(k+1)))});f4.appendChild(del);
+   row.appendChild(f1);row.appendChild(f2);row.appendChild(f3);row.appendChild(f4);card.appendChild(row);
+   var sub=h('div','isub');
+   var qs=h('div','qtys',null,{role:'group','aria-label':'จำนวนส่วนของแต่ละคนในรายการนี้'});
+   var qv=[];
+   S.people.forEach(function(_,i){
+    var q=h('div','q');q.appendChild(h('span','qn',nm(i)));var st=h('div','step');
+    var mi=h('button',null,'−',{type:'button','aria-label':'ลดส่วนของ '+nm(i)});
+    var v=h('span','qv',String(it.qty[i]));
+    var pl=h('button',null,'+',{type:'button','aria-label':'เพิ่มส่วนของ '+nm(i)});
+    function bump(dn){it.qty[i]=Math.max(0,Math.round((num(it.qty[i])+dn)*100)/100);v.textContent=String(it.qty[i]);upd();renderResults();}
+    mi.addEventListener('click',function(){bump(-1);});pl.addEventListener('click',function(){bump(1);});
+    st.appendChild(mi);st.appendChild(v);st.appendChild(pl);q.appendChild(st);qs.appendChild(q);qv.push(v);
+   });
+   function upd(){
+    var tq=0;S.people.forEach(function(_,i){tq+=num(it.qty[i]);});
+    sub.textContent=it.price>0&&tq>0?('รวม '+(Math.round(tq*100)/100)+' ส่วน • ราคาต่อส่วน '+money(it.price/tq)):(it.price>0?'ยังไม่มีใครร่วมจ่าย':'ใส่ราคาเพื่อดูราคาต่อส่วน');
+   }
+   if(S.people.length)card.appendChild(qs);
+   card.appendChild(sub);upd();
+   iN.addEventListener('input',function(){it.name=iN.value;renderResults();});
+   iP.addEventListener('input',function(){it.price=Math.max(0,num(iP.value));upd();renderResults();});
+   sel.addEventListener('change',function(){it.payer=parseInt(sel.value,10);renderResults();});
+   del.addEventListener('click',function(){S.items.splice(k,1);renderItems();renderResults();});
+   box.appendChild(card);
+  });
+ }
+
+
+ function renderSummary(R){
+  R=R||compute();
+  $('sDate').textContent='ณ วันที่ '+new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+  $('sN').textContent=String(R.n);$('sT').textContent=money(R.total);$('sA').textContent=money(R.n?R.total/R.n:0);
+  var wl=$('sWarn');clear(wl);R.warns.forEach(function(w){wl.appendChild(h('li',null,'⚠ '+w));});
+  var t=$('sUse');Array.prototype.slice.call(t.querySelectorAll('tbody,tfoot')).forEach(function(e){t.removeChild(e);});
+  var tb=h('tbody');
+  if(!R.n){var er=h('tr');er.appendChild(h('td',null,'ยังไม่มีรายชื่อ',{colspan:'5'}));tb.appendChild(er);}
+  S.people.forEach(function(_,i){
+   var tr=h('tr');tr.appendChild(h('th','pname',nm(i),{scope:'row'}));tr.firstChild.style.background='transparent';tr.firstChild.style.color='#000000';
+   var td=h('td');
+   if(R.use[i].length){var ul=h('ul');R.use[i].forEach(function(u){var li=h('li');li.appendChild(h('span',null,u.name+(u.q!==1?' (×'+(Math.round(u.q*100)/100)+')':'')));li.appendChild(h('span',null,money(u.a)));ul.appendChild(li);});td.appendChild(ul);}
+   else td.textContent='– ไม่ได้ร่วมรายการใด –';
+   tr.appendChild(td);
+   tr.appendChild(h('td','n',money(R.share[i])));tr.appendChild(h('td','n',money(R.paid[i])));
+   var net=R.net[i],tg=h('td','n');
+   if(net<-0.005)tg.appendChild(h('span','tag owe','▲ ต้องโอนเพิ่ม '+money(-net)));
+   else if(net>0.005)tg.appendChild(h('span','tag get','▼ ได้คืน '+money(net)));
+   else tg.appendChild(h('span','tag even','✓ เคลียร์แล้ว'));
+   tr.appendChild(tg);tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  var tf=h('tfoot');var fr=h('tr');fr.appendChild(h('td',null,'รวมทั้งหมด',{colspan:'2'}));
+  var ts=0,tp=0;for(var i=0;i<R.n;i++){ts+=R.share[i];tp+=R.paid[i];}
+  fr.appendChild(h('td','n',money(ts)));fr.appendChild(h('td','n',money(tp)));fr.appendChild(h('td','n',''));tf.appendChild(fr);t.appendChild(tf);
+  var pb=$('sPays');clear(pb);
+  if(!R.pays.length){pb.appendChild(h('div','pempty',R.n&&R.total>0?'✓ ไม่ต้องโอนเงินกัน':'ยังไม่มีรายการให้คำนวณ'));return;}
+  var order=[],by={};
+  R.pays.forEach(function(p){if(!by[p.to]){by[p.to]=[];order.push(p.to);}by[p.to].push(p);});
+  order.forEach(function(to){
+   var card=h('div','pcard');
+   var q=qrOf(to),qb=h('div','qimg'+(q?'':' none'));
+   if(q)qb.appendChild(h('img',null,null,{src:q,alt:'QR Code รับเงินของ '+nm(to)}));
+   else qb.textContent='ยังไม่ได้แนบ QR Code ของ '+nm(to);
+   card.appendChild(qb);
+   var b=h('div','pb');b.appendChild(h('div','to','โอนให้ (เจ้าของ QR Code)'));b.appendChild(h('div','tn',nm(to)));
+   var sum=0;
+   by[to].forEach(function(p){sum+=p.a;var r=h('div','prow');r.appendChild(h('span',null,nm(p.from)+' → โอน'));r.appendChild(h('strong',null,money(p.a)));b.appendChild(r);});
+   var sm=h('div','psum');sm.appendChild(h('span',null,'ยอดที่ '+nm(to)+' จะได้รับ'));sm.appendChild(h('span',null,money(sum)));b.appendChild(sm);
+   card.appendChild(b);pb.appendChild(card);
+  });
+ }
+ function showSummary(on){
+  sumOn=on;document.body.classList.toggle('sumon',on);
+  if(on){renderSummary();window.scrollTo(0,0);var bk=$('btnBack');if(bk)bk.focus();}
+  else{var b=$('btnSum');if(b)b.focus();}
+ }
+ $('btnSum').addEventListener('click',function(){showSummary(true);});
+ $('btnBack').addEventListener('click',function(){showSummary(false);});
+ $('btnPrint').addEventListener('click',function(){try{window.print();}catch(e){}});
+ var QMAX=600;
+ function readImage(file,done,fail){
+  if(!file||!/^image\//.test(file.type||'')){fail('ไฟล์นี้ไม่ใช่รูปภาพ');return;}
+  var fr=new FileReader();
+  fr.onerror=function(){fail('อ่านไฟล์ไม่สำเร็จ');};
+  fr.onload=function(){
+   var img=new Image();
+   img.onerror=function(){fail('เปิดรูปนี้ไม่ได้ ลองรูป PNG หรือ JPG');};
+   img.onload=function(){
+    try{
+     var w=img.naturalWidth||img.width,hh=img.naturalHeight||img.height,sc=Math.min(1,QMAX/Math.max(w,hh));
+     var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(hh*sc));
+     var g=c.getContext('2d');g.fillStyle='#FFFFFF';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+     done(c.toDataURL('image/png'));
+    }catch(e){fail('ประมวลผลรูปไม่สำเร็จ');}
+   };
+   img.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+ }
+ function renderQR(){
+  var box=$('qrs');clear(box);
+  if(!S.people.length){box.appendChild(h('div','empty','ยังไม่มีรายชื่อ – เพิ่มชื่อคนก่อน แล้วจะมีช่องใส่ QR Code ให้แต่ละคน'));return;}
+  S.people.forEach(function(_,i){
+   var card=h('div','qrc');
+   var hd=h('div','qrh');var d=h('span','dot',null,{'aria-hidden':'true'});d.style.background=COLORS[i%COLORS.length];hd.appendChild(d);hd.appendChild(h('span',null,nm(i)));card.appendChild(hd);
+   var q=qrOf(i);
+   if(q){var ib=h('div','qrbox');ib.appendChild(h('img',null,null,{src:q,alt:'QR Code รับเงินของ '+nm(i)}));card.appendChild(ib);
+    var cap=h('div','qrcap','QR Code ของ ');cap.appendChild(h('strong',null,nm(i)));card.appendChild(cap);}
+   else{card.appendChild(h('div','qrbox none','ยังไม่มี QR Code ของ '+nm(i)));}
+   var msg=h('div','qrmsg',null,{role:'status'});
+   var fi=h('input',null,null,{type:'file',accept:'image/*',tabindex:'-1','aria-hidden':'true'});fi.style.display='none';
+   var bs=h('div','qrbtns');
+   var pick=h('button','primary',q?'เปลี่ยนรูป':'เลือกรูป QR Code',{type:'button','aria-label':(q?'เปลี่ยนรูป QR Code ของ ':'เลือกรูป QR Code ของ ')+nm(i)});
+   pick.addEventListener('click',function(){fi.click();});
+   bs.appendChild(pick);
+   if(q){var rm=h('button','danger','ลบ',{type:'button','aria-label':'ลบ QR Code ของ '+nm(i)});
+    rm.addEventListener('click',function(){delete QR[S.people[i]];saveQr();renderQR();renderResults();});bs.appendChild(rm);}
+   card.appendChild(bs);card.appendChild(msg);card.appendChild(fi);
+   function take(file){
+    msg.textContent='กำลังประมวลผลรูป…';
+    readImage(file,function(url){QR[S.people[i]]=url;saveQr();renderQR();renderResults();},function(m){msg.textContent=m;});
+   }
+   fi.addEventListener('change',function(){if(fi.files&&fi.files[0])take(fi.files[0]);});
+   card.addEventListener('dragover',function(e){e.preventDefault();card.classList.add('drag');});
+   card.addEventListener('dragleave',function(){card.classList.remove('drag');});
+   card.addEventListener('drop',function(e){e.preventDefault();card.classList.remove('drag');var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)take(f);});
+   card.addEventListener('paste',function(e){
+    var its=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var k=0;k<its.length;k++){if(its[k].kind==='file'&&/^image\//.test(its[k].type)){e.preventDefault();take(its[k].getAsFile());return;}}
+   });
+   box.appendChild(card);
+  });
+ }
+ function renderAll(){renderPeople();renderItems();renderResults();renderQR();}
+
+ function addPerson(){
+  var inp=$('newName'),n=txt(inp.value);if(!n){inp.focus();return;}
+  S.people.push(n);S.items.forEach(function(it){it.qty.push(1);});inp.value='';
+  renderAll();inp.focus();
+ }
+ $('btnAddP').addEventListener('click',addPerson);
+ $('newName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addPerson();}});
+ $('btnAddI').addEventListener('click',function(){
+  S.items.push({name:'',price:0,payer:-1,qty:S.people.map(function(){return 1;})});
+  renderItems();renderResults();var last=$('in'+(S.items.length-1));if(last)last.focus();
+ });
+ function twoStep(btn,action){
+  var t=null,orig=btn.textContent;
+  btn.addEventListener('click',function(){
+   if(t){clearTimeout(t);t=null;btn.textContent=orig;action();}
+   else{btn.textContent='กดอีกครั้งเพื่อยืนยัน';t=setTimeout(function(){t=null;btn.textContent=orig;},4000);}
+  });
+ }
+ twoStep($('btnClear'),function(){S.people=[];S.items=[];QR={};saveQr();renderAll();});
+ $('btnCopy').addEventListener('click',function(){
+  var ta=$('txt'),ok=false;
+  function done(m){$('copied').textContent=m;setTimeout(function(){$('copied').textContent='';},2500);}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){done('คัดลอกแล้ว ✓');},function(){fallback();});return;}}catch(e){}
+  fallback();
+  function fallback(){try{ta.focus();ta.select();ok=document.execCommand('copy');}catch(e){}done(ok?'คัดลอกแล้ว ✓':'เลือกข้อความแล้ว – กด Ctrl+C เพื่อคัดลอก');}
+ });
+ (function init(){
+  loadSaved();loadQr();
+  renderAll();
+ })();
+})();
+</script>
+
+<script type="module">
+ import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+ import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+ import {getDatabase,ref,get,onValue,set} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+ const firebaseConfig={
+  apiKey:"AIzaSyCn8EIzKNa24d8uXJDzFq1qU7iapP_vySM",
+  authDomain:"lahann-1bd74.firebaseapp.com",
+  projectId:"lahann-1bd74",
+  storageBucket:"lahann-1bd74.firebasestorage.app",
+  messagingSenderId:"714225073399",
+  appId:"1:714225073399:web:bdf0898977db90d33b67f2"
+ };
+ const status=document.getElementById('cloudStatus');
+ const field=document.getElementById('databaseUrl');
+ const button=document.getElementById('connectDb');
+ field.value=localStorage.getItem('lahann-database-url')||'';
+ let unsubscribe=null;
+ button.addEventListener('click',async()=>{
+  const url=field.value.trim().replace(/\/$/,'');
+  if(!/^https:\/\/[a-z0-9-]+\.(?:firebaseio\.com|firebasedatabase\.app)$/.test(url)){
+   status.textContent='https://lahann-1bd74-default-rtdb.asia-southeast1.firebasedatabase.app/';return;
+  }
+  button.disabled=true;status.textContent='กำลังเชื่อมต่อ Realtime Database…';
+  try{
+   const app=initializeApp({...firebaseConfig,databaseURL:url},'rtdb-'+Date.now());
+   const auth=getAuth(app);
+   const credential=await signInAnonymously(auth);
+   const db=getDatabase(app);
+   const dataRef=ref(db,'users/'+credential.user.uid+'/app');
+   const snapshot=await get(dataRef);
+   const initial=snapshot.exists()?snapshot.val():null;
+   const write=data=>set(dataRef,data).then(()=>{status.textContent='บันทึกข้อมูลลง Realtime Database แล้ว';});
+   window.applyFirebaseData(initial,write);
+   localStorage.setItem('lahann-database-url',url);
+   if(unsubscribe)unsubscribe();
+   let first=true;
+   unsubscribe=onValue(dataRef,snap=>{
+    if(first){first=false;return;}
+    const incoming=snap.val();
+    if(incoming&&typeof incoming==='object')window.applyFirebaseData(incoming,write);
+   },err=>{status.textContent='ซิงก์ข้อมูลไม่สำเร็จ: '+err.message;});
+  }catch(e){status.textContent='เชื่อมต่อไม่สำเร็จ: '+e.message;}
+  finally{button.disabled=false;}
+ });
+ if(field.value)button.click();
+</script>
+</body>
+</html>
